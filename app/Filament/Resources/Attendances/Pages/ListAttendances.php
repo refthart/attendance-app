@@ -3,8 +3,9 @@
 namespace App\Filament\Resources\Attendances\Pages;
 
 use App\Filament\Resources\Attendances\AttendanceResource;
-use Filament\Actions\CreateAction;
+use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
+use App\Filament\Exports\AttendanceExporter;
 
 class ListAttendances extends ListRecords
 {
@@ -13,7 +14,9 @@ class ListAttendances extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            Actions\ExportAction::make()
+                ->exporter(AttendanceExporter::class),
+            Actions\CreateAction::make(),
         ];
     }
 }

@@ -4,10 +4,10 @@ namespace App\Filament\Resources\Attendances\Schemas;
 
 use Filament\Schemas\Schema;
 use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\Toggle;
 use HusamTariq\FilamentTimePicker\Forms\Components\TimePickerField;
 use Dotswan\MapPicker\Fields\Map;
 
@@ -17,28 +17,36 @@ class AttendanceForm
     {
         return $schema
             ->schema([
-                // Automatically set the logged-in user
+                // Hidden user_id field
                 Hidden::make('user_id')
                     ->default(fn() => auth()->id()),
+
+                // Show current user's name (not editable)
+                Placeholder::make('user_name')
+                    ->label('User')
+                    ->content(fn() => auth()->user()?->name ?? 'N/A'),
 
                 // Select a schedule from schedules table
                 Select::make('schedule_id')
                     ->relationship('schedule', 'name')
-                    ->required(),
+                    ->required()
+                    ->reactive()
+                    ->afterStateUpdated(fn ($state, callable $set) => $set('is_late', false)),
 
                 // Date of attendance
                 DatePicker::make('attendance_date')
                     ->required(),
 
                 // Check-in and check-out times with plugin
-                TimePickerField::make('check_in_time'),
-
+                TimePickerField::make('check_in_time')
+                    ->reactive(),
+                    
                 TimePickerField::make('check_out_time'),
 
                 // Hidden fields for latitude and longitude
                 Hidden::make('latitude')
                     ->default(0),
-
+                    
                 Hidden::make('longitude')
                     ->default(0),
 
@@ -72,15 +80,12 @@ class AttendanceForm
                     ->showFullscreenControl()
                     ->showZoomControl()
                     ->draggable()
+                    ->clickable(true)
                     ->tilesUrl("https://tile.openstreetmap.de/{z}/{x}/{y}.png")
                     ->zoom(15)
                     ->detectRetina()
                     ->showMyLocationButton()
                     ->dehydrated(false),
-
-                // Late toggle
-                Toggle::make('is_late')
-                    ->required(),
 
                 // Notes
                 Textarea::make('notes')

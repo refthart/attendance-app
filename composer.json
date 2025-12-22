@@ -8,6 +8,7 @@
     "require": {
         "php": "^8.2",
         "dotswan/filament-map-picker": "^2.1",
+        "filament/actions": "^4.3",
         "filament/filament": "^4.3",
         "husam-tariq/filament-timepicker": "^4.0",
         "laravel/framework": "^12.0",
